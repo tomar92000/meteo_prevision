@@ -63,3 +63,5 @@ df_jour["Date"] = pd.to_datetime(df_jour["Date"])
 
 df_jour.insert(0, "Lieu", "Ormoy")
 df_jour["Latitude"] = LAT
+df_jour["Longitude"] = LON
+df_jour
