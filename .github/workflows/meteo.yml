@@ -1,14 +1,10 @@
-name: Test prévisions météo Ormoy
+name: Prévisions météo Ormoy
 
 on:
   workflow_dispatch:
 
-  push:
-    branches:
-      - main
-
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 6 * * 1"
 
 jobs:
   generer-previsions:
@@ -33,21 +29,16 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Exécuter le script météo
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_DESTINATAIRE: ${{ secrets.MAIL_DESTINATAIRE }}
         run: python ntt/previsionOrmoy.py
-
-      - name: Vérifier les fichiers générés
-        run: |
-          echo "Contenu du dossier ntt :"
-          ls -lah ntt
-          echo ""
-          echo "Recherche de fichiers Excel :"
-          find . -type f -name "*.xlsx" -print
 
       - name: Conserver le fichier Excel comme résultat
         uses: actions/upload-artifact@v4
         with:
           name: previsions-ormoy-${{ github.run_number }}
-          path: |
-            ntt/*.xlsx
+          path: ntt/*.xlsx
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
