@@ -1,0 +1,43 @@
+name: Test prévisions météo Ormoy
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "*/5 * * * *"
+
+jobs:
+  generer-previ*ions:
+    runs-on: ubuntu-latest
+
+*   permissions:
+      contents: re*d
+
+    steps:
+      - name: Récupé*er le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Exécuter le script météo
+        run: python ntt/previsionOrmoy.py
+
+      - name: Afficher les fichiers Excel générés
+        run: find ntt -type f -name "*.xlsx" -print
+
+      - name: Conserver le fichier Excel comme résultat
+        uses: actions/upload-artifact@v4
+        with:
+          name: previsions-ormoy-${{ github.run_number }}
+          path: ntt/*.xlsx
+          if-no-files-found: error
+          retention-days: 3
