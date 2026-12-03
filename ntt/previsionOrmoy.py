@@ -1,6 +1,7 @@
 # .\venv\Scripts\python.exe .\ntt\previsionOrmoy.py
 
 import os
+import time
 from datetime import datetime
 
 import requests
@@ -37,12 +38,25 @@ params = {
 }
 
 
-r = requests.get(
-    URL,
-    params=params,
-    timeout=30,
-    verify=False
-)
+VERIFY_SSL = os.getenv("GITHUB_ACTIONS") == "true"
+
+for tentative in range(1, 6):
+    try:
+        r = requests.get(
+            URL,
+            params=params,
+            timeout=(15, 60),
+            verify=VERIFY_SSL
+        )
+        r.raise_for_status()
+        break
+    except requests.exceptions.RequestException as erreur:
+        print(f"Tentative {tentative}/5 échouée : {erreur}")
+        if tentative == 5:
+            raise
+        time.sleep(10 * tentative)
+
+data = r.json()
 
 r.raise_for_status()
 data = r.json()
