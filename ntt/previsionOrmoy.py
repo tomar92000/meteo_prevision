@@ -101,7 +101,7 @@ df_heure.insert(0, "Lieu", "Ormoy")
 dossier_script = os.path.dirname(os.path.abspath(__file__))
 
 nom_fichier = (
-    "Report "
+    "Meteo_Ormoy_"
     + datetime.now().strftime("%Y-%m-%d")
     + ".xlsx"
 )
@@ -261,4 +261,32 @@ if os.getenv("GITHUB_ACTIONS") != "true":
     print(f"Mail envoyé à : {DESTINATAIRE}")
 
 else:
-    print("Exécution GitHub Actions : fichier Excel généré avec succès.")
+    import smtplib
+    from email.message import EmailMessage
+
+    msg = EmailMessage()
+    msg["From"] = os.environ["SMTP_USER"]
+    msg["To"] = os.environ["MAIL_DESTINATAIRE"]
+    msg["Subject"] = SUJET_MAIL
+
+    msg.set_content(
+        f"Bonjour,\n\n"
+        f"Vous trouverez en pièce jointe les prévisions météo pour Ormoy "
+        f"sur les {JOURS} prochains jours.\n\n"
+        f"Source : Open-Meteo, modèles Météo-France AROME et ARPEGE.\n\n"
+        f"Matthieu Robot"
+    )
+
+    with open(chemin_excel, "rb") as fichier:
+        msg.add_attachment(
+            fichier.read(),
+            maintype="application",
+            subtype="vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename=nom_fichier
+        )
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as smtp:
+        smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+        smtp.send_message(msg)
+
+    print(f"Mail envoyé à : {os.environ['MAIL_DESTINATAIRE']}")
