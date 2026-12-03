@@ -7,14 +7,14 @@ on:
     - cron: "*/5 * * * *"
 
 jobs:
-  generer-previ*ions:
+  generer-previsions:
     runs-on: ubuntu-latest
 
-*   permissions:
-      contents: re*d
+    permissions:
+      contents: read
 
     steps:
-      - name: Récupé*er le dépôt
+      - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
       - name: Installer Python
